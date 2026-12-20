@@ -2,7 +2,8 @@
 
 A zero-dependency plain JavaScript polyfill that brings native **keyboard-focusable scroll containers** (Chrome 132+, Edge 132+, Firefox) to browsers that still lack it (Safari / WebKit).
 
-**Live Demo:** https://ginader.com/scroll-focus-polyfill/
+**Live Demo:** https://ginader.com/scroll-focus-polyfill/  
+**LinkedIn Post:** https://dir.kg/scroll-focus-polyfill-linkedin
 
 When a scrollable container overflows **and** has no sequentially focusable (tabbable) descendants, the polyfill dynamically sets `tabindex="0"`. When it stops overflowing or gains a focusable descendant, the polyfill removes the `tabindex="0"` it added. Author-set `tabindex` attributes and ARIA semantics are never modified.
 
