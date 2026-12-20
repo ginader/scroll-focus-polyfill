@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard Focusable Scrollers — Test Fixture</title>
+    <style>
+      body {
+        font-family: monospace;
+        margin: 20px;
+      }
+
+      pre {
+        width: 320px;
+        overflow-x: auto;
+        background: #eee;
+        padding: 8px;
+        margin: 12px 0;
+      }
+
+      .vertical {
+        width: 320px;
+        height: 80px;
+        overflow-y: auto;
+        border: 1px solid #999;
+        margin: 12px 0;
+      }
+
+      .vertical .tall {
+        height: 300px;
+      }
+
+      .hidden-overflow {
+        width: 320px;
+        height: 60px;
+        overflow: hidden;
+        border: 1px solid #999;
+        margin: 12px 0;
+      }
+
+      .hidden-overflow .tall {
+        height: 200px;
+      }
+
+      .with-child {
+        width: 320px;
+        overflow-x: auto;
+        border: 1px solid #999;
+        margin: 12px 0;
+        padding: 8px;
+      }
+
+      .wide {
+        width: 900px;
+        white-space: nowrap;
+      }
+
+      .wrong-axis {
+        width: 320px;
+        height: 100px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border: 1px solid #999;
+        margin: 12px 0;
+      }
+
+      .nested-outer {
+        width: 360px;
+        height: 120px;
+        overflow-y: auto;
+        border: 1px solid #999;
+        padding: 8px;
+        margin: 12px 0;
+      }
+
+      .nested-inner {
+        width: 280px;
+        overflow-x: auto;
+        margin: 8px 0;
+      }
+
+      textarea {
+        width: 200px;
+        height: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <button type="button" id="start-btn">Start</button>
+
+    <pre id="long-code"><code>const veryLongLine = "abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz";</code></pre>
+
+    <pre id="short-code"><code>const short = 1;</code></pre>
+
+    <div id="vertical-scroll" class="vertical">
+      <div class="tall">Vertical content</div>
+    </div>
+
+    <div id="hidden-overflow" class="hidden-overflow">
+      <div class="tall">Clipped content</div>
+    </div>
+
+    <div id="with-child-btn" class="with-child">
+      <div class="wide">
+        <button type="button" id="child-btn">Focusable button inside scroller</button>
+        <span>Trailing wide text to ensure horizontal overflow beyond 320 pixels width.</span>
+      </div>
+    </div>
+
+    <button type="button" id="end-btn">End</button>
+
+    <div id="with-child-link" class="with-child">
+      <div class="wide">
+        <a href="#end-btn" id="child-link">Focusable link inside scroller</a>
+        <span>Trailing wide text to ensure horizontal overflow beyond 320 pixels width.</span>
+      </div>
+    </div>
+
+    <div id="dynamic-child-scroller" class="with-child">
+      <div class="wide">
+        <span>Wide dynamic child container with enough text to overflow horizontally beyond 320 pixels.</span>
+        <button type="button" id="dynamic-child-btn">Toggle me</button>
+      </div>
+    </div>
+
+    <pre id="resizable-code" style="width: 700px"><code>const resizable = "Overflows at 240px, fits at 700px.";</code></pre>
+
+    <pre id="mutated-code"><code>const x = 1;</code></pre>
+
+    <pre id="author-neg-one" tabindex="-1"><code>const authorNegative = "abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789";</code></pre>
+
+    <pre id="author-zero" tabindex="0"><code>const ok = true;</code></pre>
+
+    <div id="wrong-axis" class="wrong-axis">
+      <div class="wide">Only horizontal overflow, but overflow-x is hidden and overflow-y is auto.</div>
+    </div>
+
+    <div id="nested-outer" class="nested-outer">
+      <div style="height: 20px">Top spacer</div>
+      <pre id="nested-inner" class="nested-inner"><code>const nested = "abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz";</code></pre>
+      <div style="height: 200px">Tall bottom spacer to make outer overflow vertically</div>
+    </div>
+
+    <div id="inert-wrapper" inert>
+      <div id="inert-scroller" class="vertical">
+        <div class="tall">Inside inert</div>
+      </div>
+    </div>
+
+    <div id="display-none-scroller" class="vertical" style="display: none">
+      <div class="tall">Display none</div>
+    </div>
+
+    <div id="visibility-hidden-scroller" class="vertical" style="visibility: hidden">
+      <div class="tall">Visibility hidden</div>
+    </div>
+
+    <textarea id="native-textarea">Line 1&#10;Line 2&#10;Line 3&#10;Line 4&#10;Line 5&#10;Line 6&#10;Line 7&#10;Line 8</textarea>
+
+    <script type="module">
+      import * as kfs from '/src/index.js';
+      window.kfs = kfs;
+    </script>
+  </body>
+</html>

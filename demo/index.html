@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard Focusable Scrollers — Polyfill Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="highlight-managed">
+    <div class="container">
+      <header>
+        <h1>Keyboard Focusable Scrollers Polyfill</h1>
+        <p>
+          Demonstrates bringing Chrome 132+ / Firefox automatic keyboard focus on
+          overflowing scroll containers to Safari/WebKit by dynamically managing
+          <code>tabindex="0"</code> only when an element overflows and has no
+          focusable descendants.
+        </p>
+        <div class="safari-note" role="note">
+          <strong>macOS Safari tip:</strong> To step through all focusable items with
+          <kbd>Tab</kbd>, enable
+          <em>Safari → Settings → Advanced → "Press Tab to highlight each item on a webpage"</em>
+          (or press <kbd>Option</kbd>+<kbd>Tab</kbd>).
+        </div>
+      </header>
+
+      <section class="diagnostics" aria-labelledby="diag-heading">
+        <h2 id="diag-heading">Live Diagnostics</h2>
+        <div class="stats-grid">
+          <div class="stat">
+            <span class="stat-label">Native Support</span>
+            <span class="stat-value" id="stat-native">checking…</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Polyfill Status</span>
+            <span class="stat-value" id="stat-active">checking…</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Managed Elements</span>
+            <span class="stat-value" id="stat-count">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Focused Element</span>
+            <span class="stat-value" id="stat-focus">none</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <label class="control-group">
+            <input type="checkbox" id="toggle-force" />
+            Force mode (run even with native support)
+          </label>
+
+          <label class="control-group">
+            <input type="checkbox" id="toggle-highlight" checked />
+            Outline managed elements
+          </label>
+
+          <label class="control-group">
+            Scope:
+            <select id="select-scope">
+              <option value="">All scroll containers</option>
+              <option value="pre">pre only</option>
+            </select>
+          </label>
+
+          <div class="button-group">
+            <button type="button" id="btn-refresh">Refresh</button>
+            <button type="button" id="btn-destroy">Destroy</button>
+            <button type="button" id="btn-start">Start</button>
+          </div>
+        </div>
+      </section>
+
+      <main>
+        <section class="scenario" id="scenario-1">
+          <div class="scenario-header">
+            <h2>1. Long-line <code>&lt;pre&gt;&lt;code&gt;</code> (horizontal overflow)</h2>
+            <span class="status-badge" data-badge-for="long-code">—</span>
+          </div>
+          <p>
+            Overflows horizontally with no focusable children. Should receive keyboard
+            focus and scroll with <kbd>ArrowRight</kbd> / <kbd>ArrowLeft</kbd>.
+          </p>
+          <pre id="long-code"><code>const greeting = "This is a deliberately very long single line of code designed to overflow horizontally inside a scrollable pre block so keyboard users can focus and pan sideways using arrow keys.";</code></pre>
+        </section>
+
+        <section class="scenario" id="scenario-2">
+          <div class="scenario-header">
+            <h2>2. Short-line <code>&lt;pre&gt;&lt;code&gt;</code> (no overflow)</h2>
+            <span class="status-badge" data-badge-for="short-code">—</span>
+          </div>
+          <p>
+            Fits comfortably without scrolling. Should <strong>not</strong> be a tab stop.
+          </p>
+          <pre id="short-code"><code>const answer = 42;</code></pre>
+        </section>
+
+        <section class="scenario" id="scenario-3">
+          <div class="scenario-header">
+            <h2>3. Dynamically resizable <code>&lt;pre&gt;&lt;code&gt;</code></h2>
+            <span class="status-badge" data-badge-for="resizable-code">—</span>
+          </div>
+          <p>
+            Resize the block with the slider or buttons. <code>tabindex="0"</code> is
+            added when it overflows and removed when it fits again.
+          </p>
+          <div class="scenario-actions">
+            <label class="control-group">
+              Width:
+              <input type="range" id="resize-slider" min="220" max="880" value="360" />
+              <output id="resize-output" for="resize-slider">360px</output>
+            </label>
+            <button type="button" id="btn-narrow">Narrow (overflows)</button>
+            <button type="button" id="btn-wide">Wide (fits)</button>
+          </div>
+          <pre id="resizable-code" style="width: 360px; max-width: 100%"><code>export function isOverflowing(el) { return el.scrollWidth &gt; el.clientWidth; }</code></pre>
+        </section>
+
+        <section class="scenario" id="scenario-4">
+          <div class="scenario-header">
+            <h2>4. Dynamically mutated <code>&lt;pre&gt;&lt;code&gt;</code></h2>
+            <span class="status-badge" data-badge-for="mutated-code">—</span>
+          </div>
+          <p>
+            Starts short and non-focusable. Append a long line to trigger overflow and
+            re-evaluate automatically via <code>MutationObserver</code>.
+          </p>
+          <div class="scenario-actions">
+            <button type="button" id="btn-append-long">Append long line</button>
+            <button type="button" id="btn-reset-short">Reset to short line</button>
+          </div>
+          <pre id="mutated-code"><code>const shortLine = "fits";</code></pre>
+        </section>
+
+        <section class="scenario" id="scenario-5">
+          <div class="scenario-header">
+            <h2>5. Vertically scrolling <code>&lt;div&gt;</code> (<code>overflow-y: auto</code>)</h2>
+            <span class="status-badge" data-badge-for="vertical-scroll">—</span>
+          </div>
+          <p>
+            Overflows vertically with no focusable descendants. Should be reachable via
+            <kbd>Tab</kbd> and scrollable with <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd>.
+          </p>
+          <div id="vertical-scroll" class="scroll-box scroll-box-vertical">
+            <p>Line 1: Vertical scrolling container content.</p>
+            <p>Line 2: Press Tab until this container has a focus outline.</p>
+            <p>Line 3: Use ArrowDown and ArrowUp keys to scroll vertically.</p>
+            <p>Line 4: Space and PageDown also scroll when focused.</p>
+            <p>Line 5: No pointless tab stop when content fits.</p>
+            <p>Line 6: More lines to guarantee overflow across viewports.</p>
+            <p>Line 7: End of scrollable content.</p>
+          </div>
+        </section>
+
+        <section class="scenario" id="scenario-6">
+          <div class="scenario-header">
+            <h2>6. Scrollable container with a focusable descendant</h2>
+            <span class="status-badge" data-badge-for="with-child">—</span>
+          </div>
+          <p>
+            Contains a button (and a link), so the container itself should
+            <strong>not</strong> receive <code>tabindex="0"</code> while a descendant is
+            focusable. Disable or hide the controls to watch the container become
+            focusable automatically.
+          </p>
+          <div class="scenario-actions">
+            <button type="button" id="btn-toggle-disable">Disable children</button>
+            <button type="button" id="btn-toggle-hide">Hide children</button>
+          </div>
+          <div id="with-child" class="scroll-box" style="overflow-x: auto">
+            <div class="wide-inline-content">
+              <span>Wide horizontally scrolling row with interactive controls:</span>
+              <button type="button" id="child-btn">Inside button</button>
+              <a href="#scenario-6" id="child-link">Inside link</a>
+              <span>Extra trailing text to guarantee horizontal overflow beyond the container width.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="scenario" id="scenario-7">
+          <div class="scenario-header">
+            <h2>7. Author-set <code>tabindex</code> attributes (preserved)</h2>
+            <span class="status-badge" data-badge-for="author-neg-one">—</span>
+          </div>
+          <p>
+            The polyfill never overwrites or removes an author-set <code>tabindex</code>.
+            The first block keeps <code>tabindex="-1"</code> even though it overflows;
+            the second keeps <code>tabindex="0"</code> even though it does not overflow.
+          </p>
+          <pre id="author-neg-one" tabindex="-1" style="margin-bottom: 0.75rem"><code>const preservedNegative = "This very long line overflows horizontally, yet its explicit author tabindex='-1' must never be changed by the polyfill.";</code></pre>
+          <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem">
+            <span class="status-badge" data-badge-for="author-zero">—</span>
+          </div>
+          <pre id="author-zero" tabindex="0"><code>const preservedZero = "short";</code></pre>
+        </section>
+
+        <section class="scenario" id="scenario-8">
+          <div class="scenario-header">
+            <h2>8. Overflowing container with <code>overflow: hidden</code></h2>
+            <span class="status-badge" data-badge-for="hidden-overflow">—</span>
+          </div>
+          <p>
+            Content is clipped rather than scrollable, so it must never become focusable.
+          </p>
+          <div id="hidden-overflow" class="scroll-box scroll-box-hidden">
+            <p>Clipped line 1: Not user-scrollable.</p>
+            <p>Clipped line 2: overflow: hidden prevents scrolling.</p>
+            <p>Clipped line 3: Must not receive tabindex="0".</p>
+            <p>Clipped line 4: End of clipped content.</p>
+          </div>
+        </section>
+
+        <section class="scenario" id="scenario-9">
+          <div class="scenario-header">
+            <h2>9. Nested scroll containers (outer vertical + inner horizontal)</h2>
+            <span class="status-badge" data-badge-for="nested-outer">—</span>
+          </div>
+          <p>
+            While the inner <code>&lt;pre&gt;</code> overflows, the inner gets
+            <code>tabindex="0"</code> and the outer does not (because it has a focusable
+            descendant). Shorten the inner code block and the outer immediately becomes
+            focusable in the same pass.
+          </p>
+          <div class="scenario-actions">
+            <button type="button" id="btn-toggle-inner">Shorten inner code</button>
+            <span class="status-badge" data-badge-for="nested-inner">inner: —</span>
+          </div>
+          <div id="nested-outer" class="scroll-box-nested">
+            <p>Outer vertical scroller intro text (line 1).</p>
+            <pre id="nested-inner" style="margin: 0.5rem 0"><code>const innerOverflow = "A long line inside a nested pre element that makes the inner scroller focusable while the outer container defers to it.";</code></pre>
+            <p>Outer vertical scroller content line 2.</p>
+            <p>Outer vertical scroller content line 3.</p>
+            <p>Outer vertical scroller content line 4.</p>
+            <p>Outer vertical scroller content line 5.</p>
+            <p>Outer vertical scroller content line 6.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        Zero-dependency plain JavaScript polyfill · Works with ES modules or
+        <code>&lt;script type="module" src="./src/auto.js"&gt;</code>.
+      </footer>
+    </div>
+
+    <script type="module">
+      import {
+        createKeyboardFocusableScrollers,
+        supportsKeyboardFocusableScrollers,
+      } from '../src/index.js';
+
+      const trackedIds = [
+        'long-code',
+        'short-code',
+        'resizable-code',
+        'mutated-code',
+        'vertical-scroll',
+        'with-child',
+        'author-neg-one',
+        'author-zero',
+        'hidden-overflow',
+        'nested-outer',
+        'nested-inner',
+      ];
+
+      const statNative = document.getElementById('stat-native');
+      const statActive = document.getElementById('stat-active');
+      const statCount = document.getElementById('stat-count');
+      const statFocus = document.getElementById('stat-focus');
+
+      const toggleForce = document.getElementById('toggle-force');
+      const toggleHighlight = document.getElementById('toggle-highlight');
+      const selectScope = document.getElementById('select-scope');
+      const btnRefresh = document.getElementById('btn-refresh');
+      const btnDestroy = document.getElementById('btn-destroy');
+      const btnStart = document.getElementById('btn-start');
+
+      let controller = null;
+
+      function createController() {
+        if (controller) {
+          controller.destroy();
+        }
+        controller = createKeyboardFocusableScrollers({
+          force: toggleForce.checked,
+          selector: selectScope.value || null,
+        });
+        updateDiagnostics();
+      }
+
+      function updateDiagnostics() {
+        const nativeSupport = supportsKeyboardFocusableScrollers();
+        statNative.textContent = String(nativeSupport);
+        statActive.textContent = controller?.active ? 'active' : 'idle';
+
+        const managed = new Set(controller ? controller.getManagedElements() : []);
+        statCount.textContent = String(managed.size);
+
+        for (const el of document.querySelectorAll('[data-kfs-managed]')) {
+          el.removeAttribute('data-kfs-managed');
+        }
+        for (const el of managed) {
+          el.setAttribute('data-kfs-managed', 'true');
+        }
+
+        for (const id of trackedIds) {
+          const el = document.getElementById(id);
+          const badge = document.querySelector(`[data-badge-for="${id}"]`);
+          if (!el || !badge) continue;
+
+          const tabindex = el.getAttribute('tabindex');
+          const isManaged = managed.has(el);
+          const prefix = id === 'nested-inner' ? 'inner: ' : '';
+
+          if (isManaged) {
+            badge.textContent = `${prefix}tabindex="${tabindex}" (managed)`;
+            badge.dataset.managed = 'true';
+          } else if (tabindex !== null) {
+            badge.textContent = `${prefix}tabindex="${tabindex}" (author)`;
+            badge.dataset.managed = 'false';
+          } else {
+            badge.textContent = `${prefix}no tabindex`;
+            badge.dataset.managed = 'false';
+          }
+        }
+
+        updateFocusStat(managed);
+      }
+
+      function updateFocusStat(managedSet) {
+        const active = document.activeElement;
+        if (!active || active === document.body || active === document.documentElement) {
+          statFocus.textContent = 'none';
+          return;
+        }
+        const tag = active.tagName.toLowerCase();
+        const idPart = active.id ? `#${active.id}` : '';
+        const isManaged = managedSet ? managedSet.has(active) : active.hasAttribute('data-kfs-managed');
+        statFocus.textContent = `${tag}${idPart}${isManaged ? ' (managed)' : ''}`;
+      }
+
+      toggleForce.addEventListener('change', createController);
+      selectScope.addEventListener('change', createController);
+      toggleHighlight.addEventListener('change', () => {
+        document.body.classList.toggle('highlight-managed', toggleHighlight.checked);
+      });
+
+      btnRefresh.addEventListener('click', () => {
+        controller?.refresh();
+        updateDiagnostics();
+      });
+      btnDestroy.addEventListener('click', () => {
+        controller?.destroy();
+        updateDiagnostics();
+      });
+      btnStart.addEventListener('click', () => {
+        controller?.start();
+        updateDiagnostics();
+      });
+
+      document.addEventListener('focusin', () => updateFocusStat());
+      document.addEventListener('focusout', () => {
+        queueMicrotask(() => updateFocusStat());
+      });
+
+      // Scenario 3: Resize slider & buttons
+      const resizableCode = document.getElementById('resizable-code');
+      const resizeSlider = document.getElementById('resize-slider');
+      const resizeOutput = document.getElementById('resize-output');
+
+      function setResizableWidth(px) {
+        resizableCode.style.width = `${px}px`;
+        resizeSlider.value = String(px);
+        resizeOutput.textContent = `${px}px`;
+        requestAnimationFrame(() => requestAnimationFrame(updateDiagnostics));
+      }
+
+      resizeSlider.addEventListener('input', () => setResizableWidth(resizeSlider.value));
+      document.getElementById('btn-narrow').addEventListener('click', () => setResizableWidth(260));
+      document.getElementById('btn-wide').addEventListener('click', () => setResizableWidth(860));
+
+      // Scenario 4: Dynamic mutation
+      const mutatedCode = document.getElementById('mutated-code').querySelector('code');
+      document.getElementById('btn-append-long').addEventListener('click', () => {
+        mutatedCode.textContent =
+          'const longLine = "Appended content that makes this code block overflow horizontally so the polyfill dynamically sets tabindex=0 on it.";';
+        requestAnimationFrame(() => requestAnimationFrame(updateDiagnostics));
+      });
+      document.getElementById('btn-reset-short').addEventListener('click', () => {
+        mutatedCode.textContent = 'const shortLine = "fits";';
+        requestAnimationFrame(() => requestAnimationFrame(updateDiagnostics));
+      });
+
+      // Scenario 6: Toggle focusable children
+      const childBtn = document.getElementById('child-btn');
+      const childLink = document.getElementById('child-link');
+      const btnToggleDisable = document.getElementById('btn-toggle-disable');
+      const btnToggleHide = document.getElementById('btn-toggle-hide');
+      let childrenDisabled = false;
+      let childrenHidden = false;
+
+      btnToggleDisable.addEventListener('click', () => {
+        childrenDisabled = !childrenDisabled;
+        childBtn.disabled = childrenDisabled;
+        if (childrenDisabled) {
+          childLink.dataset.origHref = childLink.getAttribute('href') || '#scenario-6';
+          childLink.removeAttribute('href');
+          btnToggleDisable.textContent = 'Enable children';
+        } else {
+          childLink.setAttribute('href', childLink.dataset.origHref || '#scenario-6');
+          btnToggleDisable.textContent = 'Disable children';
+        }
+        requestAnimationFrame(() => requestAnimationFrame(updateDiagnostics));
+      });
+
+      btnToggleHide.addEventListener('click', () => {
+        childrenHidden = !childrenHidden;
+        childBtn.hidden = childrenHidden;
+        childLink.hidden = childrenHidden;
+        btnToggleHide.textContent = childrenHidden ? 'Show children' : 'Hide children';
+        requestAnimationFrame(() => requestAnimationFrame(updateDiagnostics));
+      });
+
+      // Scenario 9: Toggle nested inner code
+      const nestedInnerCode = document.getElementById('nested-inner').querySelector('code');
+      const btnToggleInner = document.getElementById('btn-toggle-inner');
+      let innerShort = false;
+      btnToggleInner.addEventListener('click', () => {
+        innerShort = !innerShort;
+        nestedInnerCode.textContent = innerShort
+          ? 'const short = true;'
+          : 'const innerOverflow = "A long line inside a nested pre element that makes the inner scroller focusable while the outer container defers to it.";';
+        btnToggleInner.textContent = innerShort ? 'Make inner code overflow' : 'Shorten inner code';
+        requestAnimationFrame(() => requestAnimationFrame(updateDiagnostics));
+      });
+
+      createController();
+      window.addEventListener('resize', () => {
+        requestAnimationFrame(() => requestAnimationFrame(updateDiagnostics));
+      });
+    </script>
+  </body>
+</html>

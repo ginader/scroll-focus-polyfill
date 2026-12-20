@@ -1,0 +1,23 @@
+{
+  "name": "keyboard-focusable-scrollers",
+  "version": "0.1.0",
+  "description": "Zero-dependency polyfill for keyboard-focusable scroll containers (bringing Chrome 132+ / Firefox behavior to Safari/WebKit).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./auto": "./src/auto.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "demo": "node scripts/serve.js",
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}
