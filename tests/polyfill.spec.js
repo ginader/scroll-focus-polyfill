@@ -321,7 +321,7 @@ test.describe('demo page smoke test', () => {
     await page.goto('/demo/');
     await waitFrames(page);
 
-    await expect(page.locator('h1')).toContainText('Keyboard Focusable Scrollers');
+    await expect(page.locator('h1')).toContainText('scroll-focus-polyfill');
     expect(errors).toEqual([]);
   });
 });

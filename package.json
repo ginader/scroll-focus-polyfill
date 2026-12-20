@@ -1,5 +1,5 @@
 {
-  "name": "keyboard-focusable-scrollers",
+  "name": "scroll-focus-polyfill",
   "version": "0.1.0",
   "description": "Zero-dependency polyfill for keyboard-focusable scroll containers (bringing Chrome 132+ / Firefox behavior to Safari/WebKit).",
   "type": "module",
