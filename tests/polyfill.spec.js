@@ -335,7 +335,7 @@ test.describe('demo page smoke test', () => {
     await page.goto('/demo/');
     await waitFrames(page);
 
-    await expect(page.locator('h1')).toContainText('scroll-focus-polyfill');
+    await expect(page.locator('h1')).toContainText('focusable-scrollers-polyfill');
     expect(errors).toEqual([]);
   });
 });

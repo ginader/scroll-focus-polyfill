@@ -1,4 +1,4 @@
-# scroll-focus-polyfill
+# focusable-scrollers-polyfill
 
 A zero-dependency plain JavaScript polyfill that brings native **keyboard-focusable scroll containers** (Chrome 132+, Edge 132+, Firefox) to browsers that still lack it (Safari / WebKit).
 

@@ -7,10 +7,10 @@
   "homepage": "https://ginader.com/scroll-focus-polyfill/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ginader/scroll-focus-polyfill.git"
+    "url": "git+https://github.com/ginader/focusable-scrollers-polyfill.git"
   },
   "bugs": {
-    "url": "https://github.com/ginader/scroll-focus-polyfill/issues"
+    "url": "https://github.com/ginader/focusable-scrollers-polyfill/issues"
   },
   "keywords": [
     "a11y",
