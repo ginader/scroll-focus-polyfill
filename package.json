@@ -1,15 +1,43 @@
 {
-  "name": "scroll-focus-polyfill",
+  "name": "focusable-scrollers-polyfill",
   "version": "0.1.0",
   "description": "Zero-dependency polyfill for keyboard-focusable scroll containers (bringing Chrome 132+ / Firefox behavior to Safari/WebKit).",
+  "license": "MIT",
+  "author": "Dirk Ginader <dirk@ginader.com> (https://ginader.com)",
+  "homepage": "https://ginader.com/scroll-focus-polyfill/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ginader/scroll-focus-polyfill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ginader/scroll-focus-polyfill/issues"
+  },
+  "keywords": [
+    "a11y",
+    "accessibility",
+    "polyfill",
+    "keyboard",
+    "focus",
+    "scroll",
+    "scroller",
+    "safari",
+    "webkit",
+    "wcag",
+    "tabindex"
+  ],
   "type": "module",
+  "main": "./src/index.js",
   "exports": {
     ".": "./src/index.js",
     "./auto": "./src/auto.js"
   },
+  "sideEffects": [
+    "./src/auto.js"
+  ],
   "files": [
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "demo": "node scripts/serve.js",

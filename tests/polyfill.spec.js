@@ -306,6 +306,20 @@ test.describe('selector scoping option', () => {
   });
 });
 
+test.describe('auto.js script data attributes', () => {
+  test('reads data-selector and data-force from the module script tag', async ({ page }) => {
+    await page.goto('/tests/fixtures/auto-page.html');
+    await waitFrames(page);
+
+    const active = await page.evaluate(() => window.keyboardFocusableScrollers?.active);
+    expect(active).toBe(true);
+
+    await expect(page.locator('#auto-pre')).toHaveAttribute('tabindex', '0');
+    await expect(page.locator('#auto-short-pre')).not.toHaveAttribute('tabindex');
+    await expect(page.locator('#auto-div')).not.toHaveAttribute('tabindex');
+  });
+});
+
 test.describe('demo page smoke test', () => {
   test('loads cleanly with zero console or page errors', async ({ page }) => {
     const errors = [];

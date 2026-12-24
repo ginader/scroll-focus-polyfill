@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>focusable-scrollers-polyfill — Auto Script Test Fixture</title>
+    <style>
+      pre {
+        width: 240px;
+        overflow-x: auto;
+      }
+
+      .vertical {
+        width: 240px;
+        height: 60px;
+        overflow-y: auto;
+      }
+
+      .tall {
+        height: 200px;
+      }
+    </style>
+  </head>
+  <body>
+    <pre id="auto-pre"><code>const autoOverflow = "abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789";</code></pre>
+    <pre id="auto-short-pre"><code>short</code></pre>
+    <div id="auto-div" class="vertical"><div class="tall">Overflowing div</div></div>
+
+    <script type="module" src="/src/auto.js" data-selector="pre" data-force="true"></script>
+  </body>
+</html>

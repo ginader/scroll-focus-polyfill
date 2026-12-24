@@ -15,15 +15,36 @@ Adding `tabindex="0"` unconditionally to every code block creates pointless tab 
 
 ## Quick Start
 
-### Drop-in script (zero config)
+### Drop-in CDN script (zero config)
 
 ```html
-<script type="module" src="./src/auto.js"></script>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/focusable-scrollers-polyfill/src/auto.js"
+></script>
 ```
 
-Automatically initializes on `DOMContentLoaded` (or immediately if already loaded) and exposes the controller instance on `globalThis.keyboardFocusableScrollers`.
+You can also use `https://unpkg.com/focusable-scrollers-polyfill/src/auto.js` or a self-hosted `./src/auto.js`. It automatically initializes on `DOMContentLoaded` (or immediately if already loaded) and exposes the controller instance on `globalThis.keyboardFocusableScrollers`.
 
-### ES module API
+Optional attributes on the `<script type="module">` tag:
+
+```html
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/focusable-scrollers-polyfill/src/auto.js"
+  data-selector="pre"
+  data-force="true"
+></script>
+```
+
+- `data-selector`: CSS selector to limit managed elements (e.g. `"pre"`).
+- `data-force`: set to `"true"` (or a bare `data-force` attribute) to run even in browsers with native support. Set to `"false"` to disable.
+
+### npm & ES module API
+
+```bash
+npm install focusable-scrollers-polyfill
+```
 
 ```js
 import {
@@ -32,12 +53,18 @@ import {
   supportsKeyboardFocusableScrollers,
   isOverflowingScrollContainer,
   hasFocusableDescendant,
-} from './src/index.js';
+} from 'focusable-scrollers-polyfill';
 
 const controller = initKeyboardFocusableScrollers({
   // Optional: limit to specific elements (default: null -> all scroll containers)
   selector: 'pre',
 });
+```
+
+Or import the auto-initializing entry point:
+
+```js
+import 'focusable-scrollers-polyfill/auto';
 ```
 
 ## API Reference
@@ -106,3 +133,7 @@ npm test              # runs both Chromium and WebKit
 npm run test:chromium # Chromium only
 npm run test:webkit   # WebKit (Safari engine) only
 ```
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
